@@ -1,0 +1,123 @@
+import ./macros/sequence.mcbt
+
+function on_end {
+	execute unless score hasEndPlayed mcb.internal matches 1.. run {
+		execute if score hasIntroFinished mcb.internal matches 1.. if entity @s[gamemode=survival] run {
+			function *end_intro
+		} else run {
+			advancement revoke @s only end:on_ceiling
+		}
+	}
+}
+
+advancement on_ceiling {
+  "criteria": {
+    "on_roof": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "position": {
+              "y": {
+                "min": 128
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "end:on_end"
+  }
+}
+
+function place_vanilla_portal {
+	# Make main base shape
+	fill -1 128 3 1 128 -3 minecraft:bedrock
+	fill 3 128 -1 -3 128 1 minecraft:bedrock
+
+	# Cut out inner body
+	fill -2 128 -2 2 128 2 minecraft:air
+
+	# Fill trimmed corners
+	setblock -2 128 -2 minecraft:bedrock
+	setblock -2 128 2 minecraft:bedrock
+	setblock 2 128 -2 minecraft:bedrock
+	setblock 2 128 2 minecraft:bedrock
+
+	# Place tower
+	fill 0 128 0 0 131 0 minecraft:bedrock
+
+	setblock 1 130 0 minecraft:wall_torch[facing=east]
+	setblock -1 130 0 minecraft:wall_torch[facing=west]
+
+	setblock 0 130 1 minecraft:wall_torch[facing=south]
+	setblock 0 130 -1 minecraft:wall_torch[facing=north]
+
+	# fill 3 128 3 -3 132 -3 air replace
+}
+
+function place_portal {
+	fill 3 128 3 -3 132 -3 air replace
+	execute positioned 0 128 0 run kill @e[type=item,distance=..5]
+
+	# facing is towards middle
+	sequence {
+		setblock -1 128 2 minecraft:end_portal_frame[facing=north]
+		sleep 5
+		setblock 0 128 2 minecraft:end_portal_frame[facing=north]
+		sleep 5
+		setblock 1 128 2 minecraft:end_portal_frame[facing=north]
+		sleep 5
+
+		sleep 5
+		setblock -2 128 -1 minecraft:end_portal_frame[facing=east]
+		sleep 5
+		setblock -2 128 0 minecraft:end_portal_frame[facing=east]
+		sleep 5
+		setblock -2 128 1 minecraft:end_portal_frame[facing=east]
+		sleep 5
+
+		sleep 5
+		setblock -1 128 -2 minecraft:end_portal_frame[facing=south]
+		sleep 5
+		setblock 0 128 -2 minecraft:end_portal_frame[facing=south]
+		sleep 5
+		setblock 1 128 -2 minecraft:end_portal_frame[facing=south]
+		sleep 5
+
+		sleep 5
+		setblock 2 128 -1 minecraft:end_portal_frame[facing=west]
+		sleep 5
+		setblock 2 128 0 minecraft:end_portal_frame[facing=west]
+		sleep 5
+		setblock 2 128 1 minecraft:end_portal_frame[facing=west]
+		sleep 5
+
+		sleep 5s
+
+		setblock -8 128 -13 lava
+	}
+}
+
+function end_intro {
+	execute positioned 0 128 -18 run forceload add ~ ~
+	fill 2 128 -16 -2 131 -20 minecraft:barrier
+	fill 0 128 -18 0 129 -18 minecraft:air
+	tp @a 0 128 -18 0 0
+	# 0 129 3
+	scoreboard players set hasEndPlayed mcb.internal 1
+
+	sequence {
+		playsound minecraft:intro_end master @a 0 128 -18 1 1 
+		sleep 24s
+		summon minecraft:ender_dragon 0 132 0 {Silent:1b,Tags:["end_intro"]}
+		sleep 8s
+		kill @e[type=minecraft:ender_dragon,tag=end_intro]
+		function *place_portal
+		sleep 10s
+		scoreboard players set hasEndFinished mcb.internal 1
+		fill 2 128 -16 -2 131 -20 minecraft:air
+	}
+}

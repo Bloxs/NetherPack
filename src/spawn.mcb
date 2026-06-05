@@ -1,0 +1,84 @@
+function load minecraft:load {
+	execute unless score hasIntroFinished mcb.internal matches 0.. run {
+		fill -10 128 -10 10 135 10 minecraft:barrier
+		fill -9 128 -9 9 134 9 minecraft:air
+
+		kill @e[type=minecraft:armor_stand,tag=intro_text]
+
+		summon minecraft:armor_stand 0 129 -5 {Tags:["intro_text"],Invulnerable:1b,Invisible:1b,Small:1b,NoGravity:1b,CustomName:'/trigger start to start',CustomNameVisible:1b}
+
+		setworldspawn 0 128 0 180 0
+		tp @a 0 128 0 180 0
+		scoreboard players set hasIntroFinished mcb.internal 0
+	}
+}
+
+clock find_spawn 1s {
+	execute unless score hasSetSpawn mcb.internal matches 1.. run function *set_spawn 
+}
+
+function tick minecraft:tick {
+	execute as @a positioned 0 1 0 if entity @s[distance=..3] run {
+		function *unstuck
+	}
+
+	execute as @a positioned -3 1 30 if entity @s[distance=..3] run {
+		function *unstuck
+	}
+}
+
+function unstuck {
+	execute if score hasIntroFinished mcb.internal matches 1.. run {
+		tp @s @e[type=minecraft:armor_stand,tag=spawn_marker,sort=nearest,limit=1]
+	} else run {
+		tp @s 0 128 0 180 0
+	}
+}
+
+function set_spawn {
+	say Still looking for a Spawn...
+	kill @e[type=minecraft:armor_stand,tag=spawn_marker]
+	execute store result storage nethercraft:spawn x int 1 run random value -200..200
+	execute store result storage nethercraft:spawn z int 1 run random value -200..200
+
+	function *check_spawn with storage nethercraft:spawn
+}
+
+function check_spawn {
+	# Min 30, max 110
+	scoreboard players set spawnHeight mcb.internal 110
+	scoreboard players set hasSetSpawn mcb.internal 0
+
+	$execute positioned $(x) 110 $(z) run function *recurse_spawn
+}
+
+function recurse_spawn {
+	scoreboard players remove spawnHeight mcb.internal 1
+
+	execute if block ~ ~ ~ minecraft:air if block ~ ~-1 ~ minecraft:air run {
+		execute if block ~ ~-2 ~ minecraft:netherrack run function *set_final_spawn
+		execute if block ~ ~-2 ~ minecraft:soul_sand run function *set_final_spawn
+		execute if block ~ ~-2 ~ minecraft:basalt run function *set_final_spawn
+		execute if block ~ ~-2 ~ minecraft:blackstone run function *set_final_spawn
+		execute if block ~ ~-2 ~ minecraft:soul_soil run function *set_final_spawn
+		execute if block ~ ~-2 ~ minecraft:crimson_nylium run function *set_final_spawn
+		execute if block ~ ~-2 ~ minecraft:warped_nylium run function *set_final_spawn
+		execute if block ~ ~-2 ~ minecraft:shroomlight run function *set_final_spawn
+	} 
+
+	execute unless score hasSetSpawn mcb.internal matches 1.. run {
+		execute unless score spawnHeight mcb.internal matches ..20 run {
+			execute positioned ~ ~-1 ~ run function *recurse_spawn
+		}
+	}
+}
+
+function set_final_spawn {
+	scoreboard players set hasSetSpawn mcb.internal 1
+	execute positioned ~ ~ ~ run {
+		forceload add ~ ~
+		tp @e[type=!minecraft:player,distance=..30,type=!minecraft:armor_stand] 0 -100 0
+		summon minecraft:armor_stand ~ ~1 ~ {Tags:["spawn_marker"],Invulnerable:1b,Invisible:1b,Small:1b,NoGravity:1b}
+		say World Spawn Found
+	}
+}

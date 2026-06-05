@@ -1,0 +1,26 @@
+clock make_hell 1s {
+	execute if score hasIntroFinished mcb.internal matches 1.. run {
+		execute as @e[type=enderman,tag=!modified] at @s if entity @a[gamemode=survival,distance=..100] run {
+			attribute @s minecraft:attack_damage base set 10
+			attribute @s minecraft:attack_speed base set 0.8
+			# Make chance 0.05
+			execute if predicate {condition:"minecraft:random_chance",chance:0.1} run {
+				execute at @s if predicate {condition:"minecraft:random_chance",chance:0.5} run damage @s 0 player_attack by @p[gamemode=survival]
+			}
+			
+			tag @s add modified
+		}
+
+		execute as @e[type=piglin,tag=!modified] at @s if entity @a[gamemode=survival,distance=..100] run {
+			data merge entity @s {LeftHanded:1b}
+			attribute @s minecraft:movement_speed base set 0.45
+			tag @s add modified
+		}
+
+		execute as @e[type=piglin_brute,tag=!modified] at @s if entity @a[gamemode=survival,distance=..100] run {
+			data merge entity @s {LeftHanded:1b}
+			attribute @s minecraft:movement_speed base set 0.4
+			tag @s add modified
+		}
+	}
+}

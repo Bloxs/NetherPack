@@ -1,0 +1,5 @@
+template armorstand {
+	with x:int y:int z:int state:int tag:word {
+		summon minecraft:armor_stand <%x%> <%y%> <%z%> {Invisible:1b,Invulnerable:1b,NoGravity:1b,ShowArms:1b,Rotation:[180f,0f],Pose:{RightArm:[270f,0f,0f]},HandItems:[{id:"minecraft:red_dye",Count:1b,tag:{CustomModelData:<%state%>}},{}],HandDropChances:[0.0f,0.0f],Tags:["<%tag%>"]}
+	}
+}

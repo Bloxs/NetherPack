@@ -1,0 +1,1 @@
+{"criteria":{"on_roof":{"trigger": "minecraft:location","conditions":{"player":{"location":{"position":{"y":{"min": 128}}}}}}},"rewards":{"function": "end:on_end"}}

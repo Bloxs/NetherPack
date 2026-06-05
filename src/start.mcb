@@ -1,0 +1,34 @@
+import ./macros/sequence.mcbt
+import ./macros/armorstand.mcbt
+
+function tick minecraft:tick {
+	execute unless score hasStarted mcb.internal matches 1.. run {
+		scoreboard players enable @a start
+
+		execute as @a as @s if score @s start matches 1.. run {
+			scoreboard players set hasStarted mcb.internal 1
+			scoreboard players set @a start 0
+			execute as @a run trigger start add 0
+
+			kill @e[type=minecraft:armor_stand,tag=intro_text]
+			
+			function *intro
+		}
+	}
+}
+
+function intro {
+	sequence {
+		playsound minecraft:intro master @a 0 128 0 1 1
+		sleep 50s
+		execute at @e[type=minecraft:armor_stand,tag=spawn_marker,limit=1] run {
+			tp @a ~ ~-1 ~
+			setworldspawn ~ ~-1 ~
+		}
+		sleep 1s
+		fill -10 128 -10 10 135 10 minecraft:air
+		function end:place_vanilla_portal
+		sleep 2s
+		scoreboard players set hasIntroFinished mcb.internal 1
+	}
+}

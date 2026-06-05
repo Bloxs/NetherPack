@@ -1,0 +1,11 @@
+function on_load minecraft:load {
+    scoreboard objectives add mcb.internal dummy
+	scoreboard objectives add start trigger	
+}
+
+function reset {
+	scoreboard objectives remove mcb.internal
+	scoreboard objectives remove start
+
+	reload
+}

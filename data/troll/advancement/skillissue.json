@@ -1,0 +1,1 @@
+{"display":{"icon":{"id": "minecraft:trial_key"},"title":{"text": "Feeling Stuck? Press ALT+F4 to call Feinberg","type": "text"},"description":{"text": "Heheheha - Bloxs"},"announce_to_chat": false,"hidden": true,"frame": "challenge"},"criteria":{"impossible":{"trigger": "minecraft:impossible"}}}
